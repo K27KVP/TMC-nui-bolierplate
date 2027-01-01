@@ -1,0 +1,35 @@
+<mat-card aria-label="Preview controls">
+  <button mat-button class="heading" type="button" (click)="expanded = !expanded" [attr.aria-expanded]="expanded">
+    <span>Dev menu</span>
+    <i aria-hidden="true" class="fa-solid" [ngClass]="expanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+  </button>
+  <div *ngIf="expanded" @fade>
+    <mat-divider></mat-divider>
+    <section>
+      <button mat-stroked-button class="launch" [disabled]="open" (click)="launch.emit('checklist')">
+        <i aria-hidden="true" class="fa-solid fa-list-check fa-fw"></i>Checklist
+      </button>
+      <button mat-stroked-button class="launch" [disabled]="open && !running"
+        (click)="running ? stop.emit() : launch.emit('timer')">
+        <i aria-hidden="true" class="fa-solid fa-stopwatch fa-fw"></i>{{ running ? 'Stop timer' : 'Timer' }}
+      </button>
+      <div class="scale-line d-flex justify-content-between align-items-center">
+        <label for="preview-scale">UI scale</label>
+        <button class="percent" mat-button matTooltip="Reset scale" (click)="resize(100)">{{ percent }}%</button>
+      </div>
+      <mat-slider min="75" max="125" step="5" color="accent">
+        <input id="preview-scale" matSliderThumb [value]="percent" (valueChange)="resize($event)">
+      </mat-slider>
+      <div class="d-flex background-actions">
+        <input #file hidden type="file" accept="image/jpeg,image/png,image/webp"
+          (change)="choose(file.files?.[0]); file.value = ''">
+        <button mat-stroked-button class="flex-grow-1" (click)="file.click()">
+          <i aria-hidden="true" class="fa-solid fa-image"></i>Background
+        </button>
+        <button mat-stroked-button aria-label="Reset background" matTooltip="Reset background" (click)="resetImage()">
+          <i aria-hidden="true" class="fa-solid fa-rotate-left"></i>
+        </button>
+      </div>
+    </section>
+  </div>
+</mat-card>

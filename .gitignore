@@ -1,0 +1,6 @@
+node_modules/
+.compiled/
+.preview/
+preview.local.jpg
+*.log
+/html/

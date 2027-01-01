@@ -1,0 +1,25 @@
+<mat-card role="dialog" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" aria-labelledby="timer-title">
+  <mat-card-title id="timer-title">Timer</mat-card-title>
+  <form [formGroup]="fields" (ngSubmit)="submit()">
+    <div class="duration">
+      <mat-form-field appearance="outline" color="accent" subscriptSizing="dynamic">
+        <mat-label>Minutes</mat-label>
+        <input matInput formControlName="minutes" inputmode="numeric" maxlength="2"
+          [readonly]="pending" autocomplete="off" (focus)="minutes.select()" #minutes>
+      </mat-form-field>
+      <span aria-hidden="true">:</span>
+      <mat-form-field appearance="outline" color="accent" subscriptSizing="dynamic">
+        <mat-label>Seconds</mat-label>
+        <input matInput formControlName="seconds" inputmode="numeric" maxlength="2"
+          [readonly]="pending" autocomplete="off" (focus)="seconds.select()" #seconds>
+      </mat-form-field>
+    </div>
+    <small role="alert" *ngIf="fields.invalid">Use a number from 0 to 59 in each field.</small>
+    <mat-form-field appearance="outline" color="accent" subscriptSizing="dynamic">
+      <mat-label>Label</mat-label>
+      <input matInput formControlName="label" maxlength="40" autocomplete="off" [readonly]="pending">
+    </mat-form-field>
+    <ui-actions action="Start" [pending]="pending" [disabled]="fields.invalid || !duration"
+      (cancel)="dismiss.emit()" />
+  </form>
+</mat-card>

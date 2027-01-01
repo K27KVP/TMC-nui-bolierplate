@@ -1,0 +1,231 @@
+@import "bootstrap/dist/css/bootstrap-grid.css";
+@import "@angular/material/prebuilt-themes/purple-green.css";
+@import "@fontsource/roboto/latin-400.css";
+@import "@fontsource/roboto/latin-700.css";
+@import "@fortawesome/fontawesome-free/css/fontawesome.css";
+@import "@fortawesome/fontawesome-free/css/solid.css";
+@import "perfect-scrollbar/css/perfect-scrollbar.css";
+@import "../node_modules/@ngneat/hot-toast/src/styles/styles.css";
+
+:root {
+  --accent: rgb(var(--accent-rgb));
+  --background: rgb(var(--background-rgb));
+  --muted: rgb(255 255 255 / 70%);
+  --hot-toast-snackbar-bg: var(--panel);
+  --hot-toast-snackbar-color: #fff;
+  --hot-toast-line: 20px;
+  --hot-toast-checkmark-icon-background-color: var(--accent);
+}
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+body { color: white; font: 400 14px/20px Roboto, sans-serif; user-select: none; }
+body.preview {
+  background-color: var(--background);
+  background-image: var(--preview-image,
+    radial-gradient(ellipse at 70% 100%, #141719 0%, transparent 55%),
+    linear-gradient(170deg, #44586b, #857c77 44%, #3b4144 58%, #222729));
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+input, textarea { user-select: text; }
+
+::-webkit-scrollbar { width: 1vh; height: 1vh; }
+::-webkit-scrollbar-track { border-radius: 1vh; box-shadow: inset 0 0 5px #ffffff4d; }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 1vh; }
+::-webkit-scrollbar-corner { background: transparent; }
+.task-list.ps > .ps__rail-y {
+  right: 0;
+  width: 10px;
+  opacity: 1;
+  border-radius: 6px;
+}
+.task-list.ps > .ps__rail-y > .ps__thumb-y {
+  background: var(--accent);
+  width: 6px;
+  right: 2px;
+}
+.task-list.ps > .ps__rail-y:is(:hover, :focus, .ps--clicking) {
+  background: #ffffff1f;
+}
+
+dev-menu {
+  position: fixed;
+  z-index: 2;
+  left: max(12px, 1.5vh);
+  top: max(12px, 1.5vh);
+  width: min(248px, 92vw);
+}
+dev-menu .heading.mat-mdc-button { height: 48px; padding-inline: 16px; }
+dev-menu .heading .mdc-button__label { display: flex; gap: 12px; align-items: center; width: 100%; }
+.heading i:last-child { margin-left: auto; font-size: 12px; }
+dev-menu section { padding: 16px; }
+dev-menu .launch { width: 100%; justify-content: flex-start; }
+dev-menu .launch + .launch { margin-top: 8px; }
+dev-menu section i { margin-right: 10px; }
+dev-menu .scale-line { margin-top: 12px; }
+dev-menu .percent.mat-mdc-button { margin-right: -8px; min-width: 0; color: var(--muted); }
+dev-menu .mat-mdc-slider { display: block; margin-top: -6px; }
+.background-actions { gap: 8px; margin-top: 8px; }
+.background-actions .mat-mdc-outlined-button:last-child { min-width: 36px; padding: 0; }
+.background-actions button:last-child i { margin-right: 0; }
+
+main {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: background-color 200ms ease;
+}
+main:has(ui-timer) { background-color: rgb(0 0 0 / 32%); }
+main > * { zoom: var(--scale); }
+ui-checklist, ui-timer {
+  grid-area: 1 / 1;
+  pointer-events: auto;
+  width: min(var(--width), calc(94vw / var(--scale)));
+}
+main mat-card {
+  max-height: calc(94vh / var(--scale));
+  overflow: auto;
+}
+main mat-card::-webkit-scrollbar { width: .5vh; }
+main mat-form-field { width: 100%; min-width: 0; }
+main small[role=alert] { display: block; margin-top: 6px; color: #ffaba5; }
+main input::placeholder { color: var(--muted); }
+main ui-actions { margin-top: 18px; }
+
+ui-checklist {
+  --width: 438px;
+  justify-self: end;
+  margin-right: calc(3vw / var(--scale));
+}
+ui-checklist mat-card.mat-mdc-card { padding: 16px; background-color: var(--panel); }
+ui-checklist header {
+  gap: 16px;
+  margin-bottom: 16px;
+}
+ui-checklist header input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  color: white;
+  background: transparent;
+  font: 500 24px/32px Roboto, sans-serif;
+  border: none;
+  border-bottom: 1px solid transparent;
+  outline: none;
+}
+ui-checklist header input::placeholder { color: white; }
+ui-checklist header input:hover { border-color: #ffffff61; }
+ui-checklist header input:focus { border-color: var(--accent); }
+ui-checklist header span { color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Keep the scroll rail in viewport pixels. Perfect Scrollbar measures the host in screen coordinates. */
+.task-list {
+  position: relative;
+  zoom: calc(1 / var(--scale));
+  margin: calc(14px * var(--scale)) -12px 0 0;
+  max-height: clamp(96px, calc(90vh - 284px * var(--scale)), 38vh);
+  overflow: auto;
+}
+.task-list ul {
+  zoom: var(--scale);
+  padding: 0 calc(12px / var(--scale)) 0 0;
+  margin: 0;
+  list-style: none;
+}
+.task-list li {
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 38%);
+  transition: box-shadow 400ms ease-out, background-color 400ms ease-in;
+}
+.task-list li + li { margin-top: 10px; }
+.task-list li:where(:hover):not(:has(:disabled)) {
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 87%);
+}
+.task-list li:has(:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background-color: rgb(255 255 255 / 10%);
+}
+.task-list li:has(:disabled) { opacity: .38; }
+ui-checklist button.mat-mdc-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex: none;
+}
+ui-checklist button.mat-mdc-icon-button i {
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+}
+.task-list .mat-mdc-icon-button { opacity: 0; transition: opacity 150ms ease; }
+.task-list li:is(:hover, :has(:focus-visible)) .mat-mdc-icon-button { opacity: 1; }
+@media (hover: none) { .task-list .mat-mdc-icon-button { opacity: 1; } }
+.task-list mat-checkbox { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.task-list .mdc-form-field { display: flex; }
+.task-list .mdc-checkbox__ripple { display: none; }
+.task-list .mdc-label { flex: 1; padding-block: 10px; cursor: pointer; }
+.task-list .done label { color: var(--muted); text-decoration: line-through; }
+.task-list button i { color: var(--muted); }
+.task-list button:hover i { color: #ff8a80; }
+.entry textarea { resize: none; }
+
+
+ui-timer { --width: 344px; }
+ui-timer mat-card { padding: 16px 20px; }
+.duration {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  color: var(--muted);
+}
+.duration input { font-variant-numeric: tabular-nums; }
+ui-timer form > mat-form-field { margin-top: 16px; }
+
+ui-countdown {
+  position: absolute;
+  top: calc(4vh / var(--scale));
+  right: calc(3vw / var(--scale));
+  max-width: calc(90vw / var(--scale));
+}
+ui-countdown mat-card.mat-mdc-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background-color: rgb(var(--background-rgb) / 94%);
+  overflow: hidden;
+}
+ui-countdown i { font-size: 18px; }
+ui-countdown time {
+  display: block;
+  font: 500 20px/24px Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+ui-countdown .timer-label {
+  display: block;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: min(220px, 40vw);
+}
+@media (max-height: 700px) and (min-width: 1000px) {
+  main:has(ui-checklist) ui-countdown { right: auto; justify-self: center; }
+}
+
+@media (max-width: 1000px), (max-height: 650px) {
+  body.preview:has(ui-checklist, ui-timer) dev-menu { display: none; }
+}
+@media (max-width: 550px) {
+  body.preview ui-countdown { top: auto; bottom: calc(3vh / var(--scale)); }
+}
+.no-motion *, .no-motion *::before, .no-motion *::after {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+}

@@ -1,0 +1,9 @@
+<dev-menu *ngIf="nui.browser" [open]="!!panel" [running]="!!timer"
+  (launch)="panel = $event" (stop)="timer = null" (scale)="scale = $event" />
+<main [style.--scale]="scale">
+  <ui-checklist *ngIf="panel === 'checklist'" @sideMotion
+    [note]="note" [pending]="busy" (save)="finish($event)" (dismiss)="finish()" />
+  <ui-timer *ngIf="panel === 'timer'" @dialogMotion
+    [pending]="busy" (start)="finish($event)" (dismiss)="finish()" />
+  <ui-countdown *ngIf="timer" [hidden]="!config.showTimer" @fade [timer]="timer" (elapsed)="elapsed()" />
+</main>

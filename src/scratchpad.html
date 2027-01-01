@@ -1,0 +1,36 @@
+<mat-card role="dialog" aria-label="Checklist" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+  <form (submit)="$event.preventDefault(); submit()" (keydown.control.enter)="$event.preventDefault(); submit()">
+    <header class="d-flex align-items-center">
+      <input aria-label="List name" title="Rename checklist" [formControl]="title" placeholder="Checklist" maxlength="80"
+        autocomplete="off" [readonly]="pending">
+      <span *ngIf="tasks.length">{{ completed }} of {{ tasks.length }} done</span>
+    </header>
+    <div class="entry">
+      <mat-form-field appearance="outline" color="accent" subscriptSizing="dynamic">
+        <mat-label>Add a task</mat-label>
+        <textarea #entry matInput cdkFocusInitial cdkTextareaAutosize cdkAutosizeMaxRows="3"
+          [formControl]="draft" [readonly]="pending" maxlength="8000" rows="1"
+          (keydown)="onKey($event, entry, list)"></textarea>
+        <button mat-icon-button matSuffix type="button" aria-label="Add task"
+          [disabled]="pending || !draft.value.trim() || text.length > 8000" (click)="add($event, entry, list)">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        </button>
+      </mat-form-field>
+      <small role="alert" *ngIf="text.length > 8000">Use 8,000 characters or fewer.</small>
+    </div>
+    <div class="task-list" #list uiScroll [hidden]="!tasks.length">
+      <ul>
+        <li *ngFor="let task of tasks; index as i" class="d-flex align-items-center" (keydown)="navigate($event, i, list)">
+          <mat-checkbox color="accent" [checked]="task.done" [disabled]="pending"
+            (change)="task.done = $event.checked" [class.done]="task.done">{{ task.text }}</mat-checkbox>
+          <button mat-icon-button type="button" [attr.aria-label]="'Remove ' + task.text" [disabled]="pending"
+            (click)="tasks.splice(i, 1); entry.focus()">
+            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <ui-actions action="Save" [pending]="pending" [disabled]="!canSave"
+      (cancel)="dismiss.emit()" />
+  </form>
+</mat-card>
