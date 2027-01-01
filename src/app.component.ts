@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, NgZone, inject } from '@angular/core';
-import { config } from './config';
 import { Notifications } from './notifications.service';
 import { DevMenu } from './dev-menu';
 import { Checklist } from './scratchpad';
@@ -18,7 +17,6 @@ import { Note, Notice, Nui, Panel, Timer } from './nui';
   templateUrl: './app.component.html'
 })
 export class AppComponent {
-  readonly config = config;
   readonly nui = inject(Nui);
   private zone = inject(NgZone);
   private toast = inject(Notifications);

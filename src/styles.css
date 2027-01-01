@@ -266,7 +266,9 @@ main:has(ui-controls) ui-countdown {
 @media (max-width: 550px) {
   body.preview ui-countdown { top: auto; bottom: calc(3vh / var(--scale)); }
 }
-.no-motion *, .no-motion *::before, .no-motion *::after {
-  transition-duration: 0ms !important;
-  animation-duration: 0ms !important;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
 }

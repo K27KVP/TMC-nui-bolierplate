@@ -1,7 +1,5 @@
 import defaults from './config.json';
 
-export const config = { ...defaults, theme: { ...defaults.theme } };
-
 function channels(hex: string) {
   return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 }
@@ -36,20 +34,12 @@ export function applyConfig(settings: Partial<typeof defaults>, strict = true) {
       theme[key] = '#' + (hex.length === 3 ? hex.replace(/./g, digit => digit + digit) : hex);
     } else if (strict) throw new Error('Invalid theme.' + key);
   }
-  config.theme = theme;
-  for (const key of ['animations', 'notifications', 'showTimer'] as const) {
-    const value = settings?.[key];
-    config[key] = typeof value === 'boolean' ? value : defaults[key];
-  }
-
   const root = document.documentElement;
   root.style.setProperty('--accent-rgb', channels(theme.accent).join(' '));
   root.style.setProperty('--background-rgb', channels(theme.background).join(' '));
-  root.style.setProperty('--panel', config.theme.panel);
+  root.style.setProperty('--panel', theme.panel);
   root.style.setProperty('--ink', ink(theme.panel));
   root.style.setProperty('--hot-toast-snackbar-close-btn-filter', ink(theme.panel) === '0 0 0' ? 'none' : 'invert(1)');
   root.style.setProperty('--accent-ink', ink(theme.accent));
   root.style.setProperty('--background-ink', ink(theme.background));
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) config.animations = false;
-  root.classList.toggle('no-motion', !config.animations);
 }

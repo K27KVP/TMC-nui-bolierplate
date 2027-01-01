@@ -61,6 +61,11 @@ async function syncConfig() {
   const source = await readFile('src/config.json', 'utf8');
   if (current === false || current === last || process.argv.includes('--reset-config')) {
     if (current !== source) await writeFile(configPath, source);
+  } else {
+    const saved = JSON.parse(current);
+    if (saved.theme && 'showTimer' in saved && 'notifications' in saved && 'animations' in saved) {
+      await writeFile(configPath, JSON.stringify({ theme: saved.theme }, null, 2) + '\n');
+    }
   }
   await writeFile(previous, source);
   if (serve) await copyFile(configPath, outdir + '/config.json');

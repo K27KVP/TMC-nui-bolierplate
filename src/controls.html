@@ -67,11 +67,10 @@
       </mat-slide-toggle>
       <mat-checkbox formControlName="dismissible" color="accent">Show close button</mat-checkbox>
       <mat-divider></mat-divider>
-      <button type="button" class="preview-action" [disabled]="!valid || !config.notifications" (click)="preview(content)">
+      <button type="button" class="preview-action" [disabled]="!valid" (click)="preview(content)">
         <i class="fa-solid fa-bell" aria-hidden="true"></i>
         <span>Preview
-          <small>{{ !config.notifications ? 'Notifications disabled in config.json' :
-            fields.persistent.value ? 'Stays open until dismissed' : 'Closes after ' + fields.seconds.value + (fields.seconds.value === 1 ? ' second' : ' seconds') }}</small>
+          <small>{{ fields.persistent.value ? 'Stays open until dismissed' : 'Closes after ' + fields.seconds.value + (fields.seconds.value === 1 ? ' second' : ' seconds') }}</small>
         </span>
       </button>
     </div>

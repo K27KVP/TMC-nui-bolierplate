@@ -12,7 +12,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSliderModule } from '@angular/material/slider';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Actions } from './actions';
-import { config } from './config';
 import { Notifications } from './notifications.service';
 import { Notice } from './nui';
 
@@ -30,7 +29,6 @@ export class Controls implements OnDestroy {
   @Output() save = new EventEmitter<Notice>();
   @Output() dismiss = new EventEmitter<void>();
 
-  readonly config = config;
   private notifications = inject(Notifications);
   private previewToast?: { close(): void };
   readonly form = inject(FormBuilder).nonNullable.group({

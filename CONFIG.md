@@ -1,6 +1,6 @@
 # Config
 
-Use Node 22.12+ or 24 LTS. Run `npm ci` then `npm run build`. The first build creates `html/config.json`. Edit that file and restart the resource. Rebuilding keeps your changes.
+Use Node 22.12+ or 24 LTS. Run `npm ci` then `npm run build`. The first build creates `html/config.json`. Edit that file and restart the resource. Rebuilding keeps your colours.
 
 The dev server uses the same `html/config.json`. Edit it and refresh the preview. **Load config** in the dev menu lets you try a JSON file without saving anything. Use that button if you opened the HTML directly.
 
@@ -9,11 +9,8 @@ The dev server uses the same `html/config.json`. Edit it and refresh the preview
 | `theme.accent` | Buttons, focus, checkboxes, sliders and scrollbars |
 | `theme.panel` | Cards, dialogs and notifications |
 | `theme.background` | Dark surfaces including the running timer |
-| `animations` | Turns motion on or off. Reduced motion takes priority. |
-| `notifications` | Shows or hides messages |
-| `showTimer` | Hides the countdown when false. The timer still runs. |
 
-Use hex colours like `#ffb347` or `#f93`. The defaults live in [src/config.json](src/config.json). To replace your built config with the defaults, run `npm run build -- --reset-config`.
+Use three or six digit hex colours. The defaults live in [src/config.json](src/config.json). To replace your built config with the defaults, run `npm run build -- --reset-config`.
 
 ## Controls
 

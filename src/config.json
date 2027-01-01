@@ -3,8 +3,5 @@
     "accent": "#69f0ae",
     "panel": "#424242",
     "background": "#303030"
-  },
-  "animations": true,
-  "notifications": true,
-  "showTimer": true
+  }
 }

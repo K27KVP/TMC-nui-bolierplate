@@ -33,11 +33,10 @@ for (const selector of ['.ps__thumb-y', '.hot-toast-bar-base', '.mat-mdc-card', 
 const config = JSON.parse(read('html/config.json'));
 assert(manifest.includes("'html/config.json'"));
 assert(!/#(?:69f0ae|7b1fa2|424242|303030)|rgba?\(105,\s*240,\s*174/i.test(css));
-for (const key of ['accent', 'background', 'panel']) {
+assert.deepEqual(Object.keys(config), ['theme']);
+assert.deepEqual(Object.keys(config.theme).sort(), ['accent', 'background', 'panel']);
+for (const key of Object.keys(config.theme)) {
   assert(/^#?(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(config.theme[key].trim()), 'Check theme.' + key);
-}
-for (const key of ['notifications', 'showTimer', 'animations']) {
-  assert.equal(typeof config[key], 'boolean', 'Check ' + key);
 }
 assert(lua.includes("exports('OpenControls'"));
 assert(css.includes('--mat-select-panel-background-color:var(--panel)'));
