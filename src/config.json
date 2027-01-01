@@ -6,6 +6,5 @@
   },
   "animations": true,
   "notifications": true,
-  "showTimer": true,
-  "kuzzle": false
+  "showTimer": true
 }

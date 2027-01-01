@@ -85,7 +85,7 @@ async function compile() {
     notices.push(pkg + ' ' + info.version + ' — MIT\n' +
       'Copyright (c) ' + pkg + ' contributors\n\n' + angular.slice(angular.indexOf('Permission is hereby granted')));
   }
-  for (const file of ['kuzzle-sdk/LICENSE.md', '@fortawesome/fontawesome-free/LICENSE.txt','@fontsource/roboto/LICENSE',
+  for (const file of ['@fortawesome/fontawesome-free/LICENSE.txt','@fontsource/roboto/LICENSE',
     'bootstrap/LICENSE','perfect-scrollbar/LICENSE','@angular/cdk/LICENSE','@angular/material/LICENSE','rxjs/LICENSE.txt','zone.js/LICENSE','tslib/LICENSE.txt']) {
     notices.push(file + '\n' + await readFile('node_modules/' + file, 'utf8'));
   }

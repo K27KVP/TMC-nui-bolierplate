@@ -28,7 +28,6 @@ export type Panel = 'checklist' | 'timer' | 'controls';
 type Requests = {
   start: Timer & { session: number };
   ready: {};
-  kuzzleReady: {};
   saveNotice: Notice & { session: number };
   save: Note & { session: number };
   dismiss: { session: number };

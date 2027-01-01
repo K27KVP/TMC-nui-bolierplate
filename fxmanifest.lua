@@ -15,5 +15,3 @@ files {
 }
 
 client_script 'client.lua'
-client_script 'kuzzle/client.js'
-server_script 'kuzzle/server.js'

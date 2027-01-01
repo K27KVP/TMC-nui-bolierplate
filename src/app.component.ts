@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, HostListener, NgZone, inject } from '@angular/core';
 import { config } from './config';
 import { Notifications } from './notifications.service';
-import { KuzzleService } from './kuzzle.service';
 import { DevMenu } from './dev-menu';
 import { Checklist } from './scratchpad';
 import { Controls } from './controls';
@@ -20,7 +19,6 @@ import { Note, Notice, Nui, Panel, Timer } from './nui';
 })
 export class AppComponent {
   readonly config = config;
-  private kuzzle = inject(KuzzleService);
   readonly nui = inject(Nui);
   private zone = inject(NgZone);
   private toast = inject(Notifications);
@@ -39,9 +37,6 @@ export class AppComponent {
       return;
     }
     void this.nui.send('ready', {});
-    if (config.kuzzle) {
-      this.kuzzle.connect().catch(() => console.warn('Kuzzle unavailable. Check core and the player profile.'));
-    }
   }
 
   @HostListener('window:message', ['$event'])

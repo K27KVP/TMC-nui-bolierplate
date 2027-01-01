@@ -36,15 +36,14 @@ assert(!/#(?:69f0ae|7b1fa2|424242|303030)|rgba?\(105,\s*240,\s*174/i.test(css));
 for (const key of ['accent', 'background', 'panel']) {
   assert(/^#?(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(config.theme[key].trim()), 'Check theme.' + key);
 }
-for (const key of ['notifications', 'showTimer', 'animations', 'kuzzle']) {
+for (const key of ['notifications', 'showTimer', 'animations']) {
   assert.equal(typeof config[key], 'boolean', 'Check ' + key);
 }
-assert(js.includes('kuzzleReady'));
 assert(lua.includes("exports('OpenControls'"));
 assert(css.includes('--mat-select-panel-background-color:var(--panel)'));
 assert(css.includes('--mat-menu-container-color:var(--panel)'));
 const notices = read('html/NOTICE.txt');
-for (const pkg of ['kuzzle-sdk', '@fontsource/roboto', '@fortawesome/fontawesome-free', '@ngneat/hot-toast',
+for (const pkg of ['@fontsource/roboto', '@fortawesome/fontawesome-free', '@ngneat/hot-toast',
   '@ngneat/overview', 'bootstrap', 'perfect-scrollbar', '@angular/material', 'rxjs', 'zone.js', 'tslib']) {
   assert(notices.includes(pkg), 'Missing licence for ' + pkg);
 }

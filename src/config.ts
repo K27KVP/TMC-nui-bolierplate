@@ -37,7 +37,7 @@ export function applyConfig(settings: Partial<typeof defaults>, strict = true) {
     } else if (strict) throw new Error('Invalid theme.' + key);
   }
   config.theme = theme;
-  for (const key of ['animations', 'notifications', 'showTimer', 'kuzzle'] as const) {
+  for (const key of ['animations', 'notifications', 'showTimer'] as const) {
     const value = settings?.[key];
     config[key] = typeof value === 'boolean' ? value : defaults[key];
   }
