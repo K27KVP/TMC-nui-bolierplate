@@ -7,6 +7,7 @@ import { MatSliderModule } from '@angular/material/slider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Notifications } from './notifications.service';
 import { Panel } from './nui';
+import { applyConfig } from './config';
 import { fade } from './motion';
 
 @Component({
@@ -29,7 +30,22 @@ export class DevMenu implements OnDestroy {
 
   resize(percent: number) {
     this.percent = percent;
+    document.documentElement.style.setProperty('--ui-scale', String(percent / 100));
     this.scale.emit(percent / 100);
+  }
+
+  status = '';
+
+  async configure(file?: File) {
+    if (!file) return;
+    try {
+      const settings = JSON.parse(await file.text());
+      if (!settings?.theme) throw new Error();
+      applyConfig(settings);
+      this.status = 'Loaded ' + file.name;
+    } catch {
+      this.status = 'Check the theme in your JSON file.';
+    }
   }
 
   async choose(file?: File) {

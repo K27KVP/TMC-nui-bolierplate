@@ -1,0 +1,87 @@
+<mat-card role="dialog" aria-labelledby="notice-title" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+  <header (contextmenu)="$event.preventDefault(); options.openMenu()">
+    <mat-card-title id="notice-title">Notification</mat-card-title>
+    <button mat-icon-button type="button" aria-label="More options" [matMenuTriggerFor]="menu"
+      #options="matMenuTrigger" [disabled]="pending">
+      <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+    </button>
+    <mat-menu #menu="matMenu" xPosition="before">
+      <button mat-menu-item (click)="clear()">Dismiss preview</button>
+      <button mat-menu-item (click)="reset()">Reset fields</button>
+    </mat-menu>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="settings">
+      <mat-form-field appearance="outline" color="accent" subscriptSizing="dynamic">
+        <mat-label>Title</mat-label>
+        <input matInput formControlName="title" cdkFocusInitial autocomplete="off" maxlength="64">
+      </mat-form-field>
+      <mat-form-field appearance="outline" color="accent" subscriptSizing="dynamic">
+        <mat-label>Message</mat-label>
+        <textarea matInput formControlName="message" rows="2" maxlength="240" required></textarea>
+      </mat-form-field>
+      <div class="pair">
+        <mat-form-field appearance="outline" color="accent" subscriptSizing="dynamic">
+          <mat-label>Position</mat-label>
+          <mat-select formControlName="position">
+            <mat-option value="top">Top</mat-option>
+            <mat-option value="bottom">Bottom</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" color="accent" subscriptSizing="dynamic">
+          <mat-label>Text size</mat-label>
+          <mat-select formControlName="size">
+            <mat-option [value]="12">Small</mat-option>
+            <mat-option [value]="14">Normal</mat-option>
+            <mat-option [value]="18">Large</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <mat-radio-group color="accent" aria-label="Alignment" formControlName="align">
+        <mat-radio-button value="left">Left</mat-radio-button>
+        <mat-radio-button value="center">Centre</mat-radio-button>
+        <mat-radio-button value="right">Right</mat-radio-button>
+      </mat-radio-group>
+
+      <div class="duration-control" [class.inactive]="fields.seconds.disabled">
+        <div class="line">
+          <label for="duration">Duration</label>
+          <button mat-icon-button color="accent" type="button" aria-label="Decrease duration"
+            [disabled]="fields.seconds.disabled || fields.seconds.value === 1" (click)="adjust(-1)">
+            <i class="fa-solid fa-minus" aria-hidden="true"></i>
+          </button>
+          <output>{{ fields.seconds.value }}s</output>
+          <button mat-icon-button color="accent" type="button" aria-label="Increase duration"
+            [disabled]="fields.seconds.disabled || fields.seconds.value === 30" (click)="adjust(1)">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          </button>
+        </div>
+        <mat-slider color="accent" min="1" max="30" step="1">
+          <input matSliderThumb id="duration" formControlName="seconds">
+        </mat-slider>
+      </div>
+
+      <mat-slide-toggle formControlName="persistent" color="accent" (change)="keepOpen($event.checked)">
+        Keep open
+      </mat-slide-toggle>
+      <mat-checkbox formControlName="dismissible" color="accent">Show close button</mat-checkbox>
+      <mat-divider></mat-divider>
+      <button type="button" class="preview-action" [disabled]="!valid || !config.notifications" (click)="preview(content)">
+        <i class="fa-solid fa-bell" aria-hidden="true"></i>
+        <span>Preview
+          <small>{{ !config.notifications ? 'Notifications disabled in config.json' :
+            fields.persistent.value ? 'Stays open until dismissed' : 'Closes after ' + fields.seconds.value + (fields.seconds.value === 1 ? ' second' : ' seconds') }}</small>
+        </span>
+      </button>
+    </div>
+    <ui-actions action="Save" [pending]="pending" [disabled]="!valid" (cancel)="dismiss.emit()" />
+  </form>
+</mat-card>
+
+<ng-template #content let-toast>
+  <div class="notice-text">
+    <strong [hidden]="!toast.data.title">{{ toast.data.title }}</strong>
+    <div>{{ toast.data.message }}</div>
+  </div>
+</ng-template>

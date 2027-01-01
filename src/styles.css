@@ -10,14 +10,15 @@
 :root {
   --accent: rgb(var(--accent-rgb));
   --background: rgb(var(--background-rgb));
-  --muted: rgb(255 255 255 / 70%);
+  --muted: rgb(var(--ink) / 70%);
   --hot-toast-snackbar-bg: var(--panel);
-  --hot-toast-snackbar-color: #fff;
+  --hot-toast-snackbar-color: rgb(var(--ink));
+  --hot-toast-message-margin: 4px 8px;
   --hot-toast-line: 20px;
   --hot-toast-checkmark-icon-background-color: var(--accent);
 }
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
-body { color: white; font: 400 14px/20px Roboto, sans-serif; user-select: none; }
+body { color: rgb(var(--ink)); font: 400 14px/20px Roboto, sans-serif; user-select: none; }
 body.preview {
   background-color: var(--background);
   background-image: var(--preview-image,
@@ -28,6 +29,8 @@ body.preview {
   background-repeat: no-repeat;
 }
 input, textarea { user-select: text; }
+.hot-toast-message { min-width: 0; }
+.notice-text { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.35; max-width: min(320px, 66vw); }
 
 ::-webkit-scrollbar { width: 1vh; height: 1vh; }
 ::-webkit-scrollbar-track { border-radius: 1vh; box-shadow: inset 0 0 5px #ffffff4d; }
@@ -58,6 +61,9 @@ dev-menu {
 dev-menu .heading.mat-mdc-button { height: 48px; padding-inline: 16px; }
 dev-menu .heading .mdc-button__label { display: flex; gap: 12px; align-items: center; width: 100%; }
 .heading i:last-child { margin-left: auto; font-size: 12px; }
+dev-menu { max-height: 94vh; overflow-y: auto; }
+dev-menu .load-config { margin-top: 8px; width: 100%; }
+dev-menu small { display: block; margin-top: 8px; overflow-wrap: anywhere; }
 dev-menu section { padding: 16px; }
 dev-menu .launch { width: 100%; justify-content: flex-start; }
 dev-menu .launch + .launch { margin-top: 8px; }
@@ -79,10 +85,34 @@ main {
 }
 main:has(ui-timer) { background-color: rgb(0 0 0 / 32%); }
 main > * { zoom: var(--scale); }
-ui-checklist, ui-timer {
+ui-checklist, ui-controls, ui-timer {
   grid-area: 1 / 1;
   pointer-events: auto;
   width: min(var(--width), calc(94vw / var(--scale)));
+}
+ui-controls .mat-mdc-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+ui-controls mat-slide-toggle .mdc-form-field, ui-controls mat-checkbox .mdc-form-field { display: flex; }
+main .mdc-form-field .mdc-label { color: rgb(var(--ink)); }
+main .mat-mdc-checkbox-disabled .mdc-label { color: var(--muted); }
+.cdk-overlay-container .mat-mdc-option, .cdk-overlay-container .mat-mdc-menu-item { zoom: var(--ui-scale, 1); }
+ui-controls .mdc-label { flex: 1; cursor: pointer; }
+ui-controls .mdc-switch { margin-right: 6px; }
+.mat-mdc-checkbox.mat-accent { --mdc-checkbox-selected-checkmark-color: rgb(var(--accent-ink)); }
+.mat-mdc-slide-toggle.mat-accent {
+  --mdc-switch-selected-icon-color: rgb(var(--accent-ink));
+  --mdc-switch-selected-track-color: rgb(var(--accent-rgb) / 50%);
+  --mdc-switch-selected-hover-track-color: rgb(var(--accent-rgb) / 60%);
+  --mdc-switch-selected-focus-track-color: rgb(var(--accent-rgb) / 60%);
+  --mdc-switch-selected-pressed-track-color: rgb(var(--accent-rgb) / 60%);
+}
+.mat-mdc-select-panel, .mat-mdc-menu-panel { background-color: var(--panel); }
+.mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) .mdc-list-item__primary-text {
+  color: var(--accent);
 }
 main mat-card {
   max-height: calc(94vh / var(--scale));
@@ -94,7 +124,7 @@ main small[role=alert] { display: block; margin-top: 6px; color: #ffaba5; }
 main input::placeholder { color: var(--muted); }
 main ui-actions { margin-top: 18px; }
 
-ui-checklist {
+ui-checklist, ui-controls {
   --width: 438px;
   justify-self: end;
   margin-right: calc(3vw / var(--scale));
@@ -108,14 +138,14 @@ ui-checklist header input {
   flex: 1;
   min-width: 0;
   padding: 0;
-  color: white;
+  color: rgb(var(--ink));
   background: transparent;
   font: 500 24px/32px Roboto, sans-serif;
   border: none;
   border-bottom: 1px solid transparent;
   outline: none;
 }
-ui-checklist header input::placeholder { color: white; }
+ui-checklist header input::placeholder { color: rgb(var(--ink)); }
 ui-checklist header input:hover { border-color: #ffffff61; }
 ui-checklist header input:focus { border-color: var(--accent); }
 ui-checklist header span { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -135,16 +165,16 @@ ui-checklist header span { color: var(--muted); font-variant-numeric: tabular-nu
 }
 .task-list li {
   border-radius: 5px;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 38%);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 38%);
   transition: box-shadow 400ms ease-out, background-color 400ms ease-in;
 }
 .task-list li + li { margin-top: 10px; }
 .task-list li:where(:hover):not(:has(:disabled)) {
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 87%);
+  box-shadow: inset 0 0 0 2px rgb(var(--ink) / 87%);
 }
 .task-list li:has(:focus-visible) {
   box-shadow: inset 0 0 0 2px var(--accent);
-  background-color: rgb(255 255 255 / 10%);
+  background-color: rgb(var(--ink) / 10%);
 }
 .task-list li:has(:disabled) { opacity: .38; }
 ui-checklist button.mat-mdc-icon-button {
@@ -196,6 +226,7 @@ ui-countdown mat-card.mat-mdc-card {
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
+  color: rgb(var(--background-ink));
   background-color: rgb(var(--background-rgb) / 94%);
   overflow: hidden;
 }
@@ -209,18 +240,28 @@ ui-countdown .timer-label {
   display: block;
   font-size: 13px;
   line-height: 16px;
-  color: var(--muted);
+  color: rgb(var(--background-ink) / 70%);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: min(220px, 40vw);
+}
+main:has(ui-controls) ui-countdown {
+  right: calc(438px + 6vw / var(--scale));
+  max-width: calc((90vw - 248px) / var(--scale) - 438px);
+}
+@media (max-width: 1000px) {
+  main:has(ui-controls) ui-countdown { max-width: calc(90vw / var(--scale) - 438px); }
+}
+@media (max-width: 740px) {
+  main:has(ui-controls) ui-countdown { visibility: hidden; }
 }
 @media (max-height: 700px) and (min-width: 1000px) {
   main:has(ui-checklist) ui-countdown { right: auto; justify-self: center; }
 }
 
 @media (max-width: 1000px), (max-height: 650px) {
-  body.preview:has(ui-checklist, ui-timer) dev-menu { display: none; }
+  body.preview:has(ui-checklist, ui-controls, ui-timer) dev-menu { display: none; }
 }
 @media (max-width: 550px) {
   body.preview ui-countdown { top: auto; bottom: calc(3vh / var(--scale)); }

@@ -12,12 +12,24 @@ export interface Timer {
   duration: number;
 }
 
-export type Panel = 'checklist' | 'timer';
+export interface Notice {
+  title: string;
+  message: string;
+  position: 'top' | 'bottom';
+  align: 'left' | 'center' | 'right';
+  size: number;
+  seconds: number;
+  persistent: boolean;
+  dismissible: boolean;
+}
+
+export type Panel = 'checklist' | 'timer' | 'controls';
 
 type Requests = {
   start: Timer & { session: number };
   ready: {};
   kuzzleReady: {};
+  saveNotice: Notice & { session: number };
   save: Note & { session: number };
   dismiss: { session: number };
 };

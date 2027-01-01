@@ -5,13 +5,26 @@
 ---@class ScratchpadResult : ScratchpadNote
 ---@field session integer
 
+---@class NoticeSettings
+---@field title string
+---@field message string
+---@field position 'top'|'bottom'
+---@field align 'left'|'center'|'right'
+---@field size integer
+---@field seconds integer
+---@field persistent boolean
+---@field dismissible boolean
+
+---@class NoticeResult : NoticeSettings
+---@field session integer
+
 ---@alias NuiReply fun(accepted: boolean)
 
 local resource = GetCurrentResourceName()
 local ready = false
 local session = 0
 
----@type ScratchpadNote|'timer'|nil
+---@type ScratchpadNote|'timer'|'controls'|nil
 local active
 
 ---@type integer?
@@ -23,8 +36,8 @@ local function display()
         return
     end
 
-    if active == 'timer' then
-        SendNUIMessage({ action = 'timer', session = session })
+    if type(active) == 'string' then
+        SendNUIMessage({ action = active, session = session })
     else
         SendNUIMessage({ action = 'edit', session = session, title = active.title, text = active.text })
     end
@@ -43,6 +56,18 @@ local function open(note)
 
     session = session + 1
     active = note or { title = '', text = '' }
+    display()
+    return true
+end
+
+---@return boolean opened
+local function openControls()
+    if active then
+        return false
+    end
+
+    session = session + 1
+    active = 'controls'
     display()
     return true
 end
@@ -67,17 +92,19 @@ local function stopTimer()
     end
 end
 
----@param result? ScratchpadNote
+---@param result? ScratchpadNote|NoticeResult
 local function finish(result)
     if not active then
         return
     end
 
-    local wasNote = active ~= 'timer'
+    local panel = active
     active = nil
     SetNuiFocus(false, false)
     SendNUIMessage({ action = 'hide', session = session })
-    if wasNote then
+    if panel == 'controls' then
+        TriggerEvent(resource .. ':controlsClosed', result)
+    elseif type(panel) == 'table' then
         TriggerEvent(resource .. ':closed', result)
     end
 end
@@ -90,6 +117,7 @@ end
 exports('Open', open)
 exports('Close', close)
 exports('OpenTimer', openTimer)
+exports('OpenControls', openControls)
 exports('StopTimer', stopTimer)
 
 RegisterNUICallback('ready',
@@ -133,6 +161,28 @@ RegisterNUICallback('save',
 
         reply(true)
         finish({ title = data.title, text = data.text })
+    end
+)
+
+RegisterNUICallback('saveNotice',
+    ---@param data NoticeResult
+    ---@param reply NuiReply
+    function(data, reply)
+        if active ~= 'controls' or data.session ~= session
+            or type(data.title) ~= 'string' or #data.title > 256
+            or type(data.message) ~= 'string' or #data.message > 960 or not data.message:find('%S')
+            or (data.position ~= 'top' and data.position ~= 'bottom')
+            or (data.align ~= 'left' and data.align ~= 'center' and data.align ~= 'right')
+            or (data.size ~= 12 and data.size ~= 14 and data.size ~= 18)
+            or type(data.seconds) ~= 'number' or data.seconds % 1 ~= 0 or data.seconds < 1 or data.seconds > 30
+            or type(data.persistent) ~= 'boolean' or type(data.dismissible) ~= 'boolean'
+            or (data.persistent and not data.dismissible) then
+            reply(false)
+            return
+        end
+
+        reply(true)
+        finish(data)
     end
 )
 

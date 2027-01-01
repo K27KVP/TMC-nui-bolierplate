@@ -21,9 +21,11 @@ const options = {
       builder.onLoad({ filter: /purple-green\.css$/ }, async ({ path }) => {
         const css = await readFile(path, 'utf8');
         const contents = css
-          .replaceAll('#69f0ae', 'var(--accent)')
-          .replace(/rgba\(105,\s*240,\s*174,\s*([\d.]+)\)/g, 'rgb(var(--accent-rgb) / $1)')
+          .replace(/#(?:69f0ae|7b1fa2|ba68c8|8e24aa|ce93d8)\b/g, 'var(--accent)')
+          .replace(/rgba\((?:105,\s*240,\s*174|123,\s*31,\s*162),\s*([\d.]+)\)/g, 'rgb(var(--accent-rgb) / $1)')
           .replace(/#(?:81c784|43a047|a5d6a7)\b/g, 'var(--accent)')
+          .replace(/rgba\(255,\s*255,\s*255,\s*([\d.]+)\)/g, 'rgb(var(--ink) / $1)')
+          .replace(/#fff\b|(?<=:)white\b/g, 'rgb(var(--ink))')
           .replaceAll('#424242', 'var(--panel)')
           .replaceAll('#303030', 'var(--background)');
         return { contents, loader: 'css' };
@@ -49,6 +51,21 @@ const options = {
 
 await mkdir(outdir, { recursive: true });
 const ctx = serve ? await context(options) : null;
+const configPath = 'html/config.json';
+const previous = '.compiled/last-config.json';
+
+async function syncConfig() {
+  await mkdir('html', { recursive: true });
+  const current = existsSync(configPath) && await readFile(configPath, 'utf8');
+  const last = existsSync(previous) && await readFile(previous, 'utf8');
+  const source = await readFile('src/config.json', 'utf8');
+  if (current === false || current === last || process.argv.includes('--reset-config')) {
+    if (current !== source) await writeFile(configPath, source);
+  }
+  await writeFile(previous, source);
+  if (serve) await copyFile(configPath, outdir + '/config.json');
+}
+
 async function compile() {
   execFileSync(process.execPath, ['node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js', '-p', 'tsconfig.json'], { stdio: 'inherit' });
   if (ctx) await ctx.rebuild();
@@ -59,10 +76,7 @@ async function compile() {
     html = html.replace('<body>', '<body style="--preview-image:url(./preview.local.jpg)">');
   }
   await writeFile(outdir + '/index.html', html);
-  const config = outdir + '/config.json';
-  if (serve || !existsSync(config) || process.argv.includes('--reset-config')) {
-    await copyFile('src/config.json', config);
-  }
+  await syncConfig();
   const angular = await readFile('scripts/angular-license.txt', 'utf8');
   const notices = [angular];
   for (const pkg of ['@ngneat/hot-toast', '@ngneat/overview']) {
@@ -82,6 +96,14 @@ await compile();
 if (ctx) {
   const { port } = await ctx.serve({ servedir: outdir, host: '127.0.0.1', port: 4200 });
   console.log('Preview http://127.0.0.1:' + port + '/  •  Refresh after rebuild');
+  async function watchConfig() {
+    for await (const event of watch('html')) {
+      if (event.filename === 'config.json' && existsSync(configPath)) {
+        await copyFile(configPath, outdir + '/config.json');
+      }
+    }
+  }
+  watchConfig().catch(console.error);
   let timer, pending = Promise.resolve();
   for await (const event of watch('src', { recursive: true })) {
     clearTimeout(timer);

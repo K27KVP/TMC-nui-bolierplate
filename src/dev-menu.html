@@ -13,6 +13,9 @@
         (click)="running ? stop.emit() : launch.emit('timer')">
         <i aria-hidden="true" class="fa-solid fa-stopwatch fa-fw"></i>{{ running ? 'Stop timer' : 'Timer' }}
       </button>
+      <button mat-stroked-button class="launch" [disabled]="open" (click)="launch.emit('controls')">
+        <i aria-hidden="true" class="fa-solid fa-sliders fa-fw"></i>Controls
+      </button>
       <div class="scale-line d-flex justify-content-between align-items-center">
         <label for="preview-scale">UI scale</label>
         <button class="percent" mat-button matTooltip="Reset scale" (click)="resize(100)">{{ percent }}%</button>
@@ -30,6 +33,11 @@
           <i aria-hidden="true" class="fa-solid fa-rotate-left"></i>
         </button>
       </div>
+      <input type="file" #settings hidden accept=".json,application/json" (change)="configure(settings.files?.[0]); settings.value = ''">
+      <button mat-stroked-button class="load-config" (click)="settings.click()">
+        <i aria-hidden="true" class="fa-solid fa-file-code"></i>Load config
+      </button>
+      <small *ngIf="status" role="status">{{ status }}</small>
     </section>
   </div>
 </mat-card>
